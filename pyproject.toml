@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "buybloc"
+version = "0.1.0"
+description = "BuyBloc: a demand-side buying federation where buyers set the terms — aggregate member demand, screen refiners against the bloc's reservation terms, allocate guaranteed supply to dues-payers, cover shortfalls with magnet-free redesign, and judge collective leverage."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "IdeaFirst" }]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["demand-aggregation", "buyer-federation", "monopsony", "rare-earth-magnets", "term-setting", "design-substitution", "direction-reversal", "scale-shift", "supply-chain"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/sadpig70/buybloc"
+Repository = "https://github.com/sadpig70/buybloc"
+Issues = "https://github.com/sadpig70/buybloc/issues"
+
+[project.scripts]
+buybloc = "buybloc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

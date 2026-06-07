@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="set" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="coerce" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f87171"/>
+      <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="380" fill="url(#bg)"/>
+
+  <text x="40" y="58" fill="#f8fafc" font-size="34" font-weight="700">BuyBloc</text>
+  <text x="40" y="88" fill="#94a3b8" font-size="16">Buyers set the terms — a demand-side magnet cartel (IDEA-012)</text>
+
+  <!-- lens banner -->
+  <rect x="40" y="112" width="880" height="40" rx="8" fill="#334155" stroke="#475569"/>
+  <text x="60" y="137" fill="#e2e8f0" font-size="14" font-weight="600">L1 buyers set terms (not the refiner)   ·   L9 single OEM → thousand-firm bloc   ·   L17 redesign escape</text>
+
+  <!-- pipeline -->
+  <rect x="40" y="172" width="200" height="92" rx="10" fill="#1e293b" stroke="#64748b"/>
+  <text x="60" y="198" fill="#f8fafc" font-size="15" font-weight="700">DemandFederation</text>
+  <text x="60" y="220" fill="#cbd5e1" font-size="12">pool member demand</text>
+  <text x="60" y="238" fill="#cbd5e1" font-size="12">dues = guaranteed</text>
+
+  <rect x="256" y="172" width="200" height="92" rx="10" fill="#0c2a3a" stroke="#38bdf8"/>
+  <text x="276" y="198" fill="#7dd3fc" font-size="15" font-weight="700">TermSetter</text>
+  <text x="276" y="220" fill="#cbd5e1" font-size="12">compliant + ≤ ceiling</text>
+  <text x="276" y="238" fill="#cbd5e1" font-size="12">coercive → 0 volume</text>
+
+  <rect x="472" y="172" width="200" height="92" rx="10" fill="#1e293b" stroke="#a78bfa"/>
+  <text x="492" y="198" fill="#c4b5fd" font-size="15" font-weight="700">Allocator</text>
+  <text x="492" y="220" fill="#cbd5e1" font-size="12">cheapest-first fill</text>
+  <text x="492" y="238" fill="#cbd5e1" font-size="12">dues first, finite cap</text>
+
+  <rect x="688" y="172" width="232" height="92" rx="10" fill="#0c3320" stroke="url(#set)"/>
+  <text x="708" y="198" fill="#6ee7b7" font-size="15" font-weight="700">SubstitutionEscape</text>
+  <text x="708" y="220" fill="#cbd5e1" font-size="12">magnet-free redesign</text>
+  <text x="708" y="238" fill="#cbd5e1" font-size="12">covers shortfall (L17)</text>
+
+  <!-- free-rider guard -->
+  <rect x="40" y="280" width="540" height="40" rx="8" fill="#3a1f0c" stroke="url(#coerce)"/>
+  <text x="60" y="305" fill="#fca5a5" font-size="13" font-weight="600">guard: non-dues → residual only · no acceptable refiner + low redesign → coerced</text>
+
+  <!-- verdict -->
+  <rect x="596" y="280" width="324" height="40" rx="8" fill="#0c3320" stroke="url(#set)"/>
+  <text x="616" y="305" fill="#6ee7b7" font-size="13" font-weight="600">verdict: terms_set / held_by_substitution / coerced</text>
+
+  <text x="40" y="358" fill="#64748b" font-size="12">deterministic, auditable  ·  evidence log = audit export (R2)  ·  allocates &amp; flags — does not reserve supply or move money</text>
+</svg>

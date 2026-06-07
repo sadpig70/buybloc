@@ -1,0 +1,20 @@
+{
+  "project": "BuyBloc",
+  "mode": "full-cycle",
+  "source_idea": "IDEA-012",
+  "verify": "passed",
+  "tests": 34,
+  "summary": {
+    "done": 7,
+    "total": 7
+  },
+  "nodes": {
+    "CreateStructure": "done",
+    "WritePGFDesign": "done",
+    "ImplementCore": "done",
+    "AddExamples": "done",
+    "AddTests": "done",
+    "RunVerification": "done",
+    "WriteReports": "done"
+  }
+}
