@@ -8,6 +8,7 @@ from buybloc.engine import acceptable_refiners, allocate_member, run
 from buybloc.models import (
     COERCED,
     HELD_BY_SUBSTITUTION,
+    INVALID,
     SECURED,
     SHORTED,
     SUBSTITUTED,
@@ -231,7 +232,7 @@ class TestRunAndVerdict(unittest.TestCase):
 class TestBlockingInputs(unittest.TestCase):
     def test_no_members_blocks(self):
         result = run(policy(), [], [refiner("r1")])
-        self.assertEqual(result.posture.verdict, COERCED)
+        self.assertEqual(result.posture.verdict, INVALID)
         self.assertTrue(any(i.code == "no_members" for i in result.issues))
         self.assertEqual(result.findings, [])
 

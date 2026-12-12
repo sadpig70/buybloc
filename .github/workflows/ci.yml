@@ -23,3 +23,6 @@ jobs:
           PYTHONPATH=src python -m buybloc sample --output examples/batch_sample.json
           PYTHONPATH=src python -m buybloc run --input examples/batch_sample.json
           PYTHONPATH=src python -m buybloc report --input examples/batch_sample.json --output examples/buybloc_report.md
+          # sample is coerced under pooled and has single points of failure: expect exit 1
+          PYTHONPATH=src python -m buybloc run --input examples/batch_sample.json --allocation pooled > /dev/null || [ $? -eq 1 ]
+          PYTHONPATH=src python -m buybloc stress --input examples/batch_sample.json > /dev/null || [ $? -eq 1 ]

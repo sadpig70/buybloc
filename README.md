@@ -50,11 +50,23 @@ decision emits an evidence line with the breakdown and reasons.
 
 ## Quickstart
 
-```powershell
+No dependencies. Either install it (`pip install -e .` inside a virtualenv) or run from the
+checkout with `PYTHONPATH=src`:
+
+```bash
+export PYTHONPATH=src
 python -m buybloc sample --output examples/batch_sample.json
 python -m buybloc run    --input examples/batch_sample.json
+python -m buybloc run    --input examples/batch_sample.json --allocation pooled
 python -m buybloc report --input examples/batch_sample.json --output examples/buybloc_report.md
+python -m buybloc stress --input examples/batch_sample.json
 ```
+
+| Exit code | Meaning |
+|---|---|
+| `0` | the bloc holds (`terms_set` / `held_by_substitution`); for `stress`, no single point of failure |
+| `1` | `coerced`; for `stress`, losing some one refiner would coerce the bloc |
+| `2` | `invalid` input (reasons on stderr and in `issues`) or an unreadable file |
 
 ## Batch Spec
 
@@ -100,10 +112,53 @@ federation:
     leverage >= min_set_fill_rate AND allocated > 0  -> terms_set
     leverage >= min_set_fill_rate AND allocated == 0 -> held_by_substitution
     otherwise                                        -> coerced (exit 1)
+    input failed validation                          -> invalid (exit 2)
 ```
 
-An unknown field, a negative magnitude, or a fraction outside `[0, 1]` is a blocking issue
-with a nonzero exit, never a stack trace.
+### Strict input
+
+Input is parsed strictly. Each of these is a blocking issue — verdict `invalid`, exit `2`,
+reasons listed in `issues` — never a stack trace and never a silent default:
+
+- an unknown field anywhere (a typo like `redesing_capacity` would otherwise be ignored);
+- a wrong type — `"dues_paid": "false"` is a string, not a boolean;
+- a missing required field: `member_id`, `demand_units`, `reservation_price`,
+  `refiner_id`, `price_per_unit`, `available_units` (a missing price must never default
+  to `0`, which would make that refiner win every unit);
+- NaN / Infinity, a negative magnitude, a fraction outside `[0, 1]`, a duplicate id, or an
+  unknown `allocation`.
+
+### Allocation strategies
+
+`policy.allocation` (or `--allocation`) picks how acceptable supply is divided. Both serve
+guaranteed (dues) members strictly before the rest.
+
+- **`greedy`** (default) — one member at a time, largest first, each taking the cheapest
+  refiner it will pay for. Fast and easy to explain, but myopic: a large member with a high
+  reservation price can consume cheap supply that smaller, more price-constrained members
+  needed, pushing them onto redesign.
+- **`pooled`** — the whole pool is solved at once as a min-cost flow, lexicographically:
+  least unmet guaranteed demand → most refiner supply to guaranteed members → least unmet
+  residual demand → most supply to residual members → lowest cost. Demand that redesign
+  cannot cover is filled first. Members facing the same options share their group's
+  supply pro-rata. It is never worse than `greedy` for guaranteed members.
+
+On the sample, `pooled` secures **all three** dues members (greedy secures one and pushes
+3,000 units onto redesign) by routing `m-anchor` to the 92-priced refiner. The leftover
+for the non-dues member shrinks, and the bloc-wide verdict becomes `coerced` (leverage
+0.89 < 0.9) — greedy's `terms_set` was bought by dues members redesigning so a free-rider
+could buy.
+
+### Stress test
+
+`stress` re-runs the federation once per acceptable refiner with that refiner removed and
+reports each scenario's verdict and leverage drop. A refiner whose exit flips the bloc to
+`coerced` is a **single point of failure** — the dependence the bloc exists to remove.
+
+### Audit trail
+
+`run` output and the report include `refiner_screening`: every refiner, whether it met the
+bloc's terms, why not (`non_compliant`, `above_ceiling`), and the units it was awarded.
 
 ## MVP Scope
 

@@ -1,10 +1,19 @@
 # BuyBloc Federation Report
 
-- **Verdict: TERMS_SET**
+- **Verdict: TERMS_SET** (allocation: greedy)
 - Members: 4 | secured: 2 | substituted: 2 | shorted: 0
 - Refiners: 4 | acceptable on bloc terms: 2
 - Demand met on bloc terms: allocated 8500 + substituted 3000 / demand 11500 (**leverage 1**) | unmet 0
 - Cost: 710000 | avg price/unit: 83.53
+
+## Refiner Screening
+
+| Refiner | On bloc terms | Reasons | Units awarded |
+|---|---|---|---|
+| r-compliant-cheap | True | - | 6000 |
+| r-compliant-mid | True | - | 2500 |
+| r-coercive | False | non_compliant | 0 |
+| r-gouger | False | above_ceiling | 0 |
 
 ## Member Allocations
 
