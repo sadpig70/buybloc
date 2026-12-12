@@ -110,7 +110,7 @@ def allocate_member(accepted, member, remaining) -> MemberFinding:
 def run(policy, members, refiners) -> FederationResult:
     """aggregate -> set terms -> allocate -> substitute over the federation."""
     # acceptance_criteria:
-    #   - blocking validation error -> verdict COERCED, empty findings, exit 1
+    #   - blocking validation error -> verdict INVALID, empty findings, issues listed, exit 2
     #   - dues members allocated before non-dues when guarantee_requires_dues (L9)
     #   - leverage_index = (allocated + substituted) / demand
     #   - verdict: leverage>=min AND allocated>0 -> TERMS_SET;

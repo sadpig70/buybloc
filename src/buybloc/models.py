@@ -33,6 +33,12 @@ SHORTED = "shorted"            # residual demand unmet — coerced
 TERMS_SET = "terms_set"                  # acceptable refiner met enough guaranteed demand
 HELD_BY_SUBSTITUTION = "held_by_substitution"  # no refiner, but redesign covered demand
 COERCED = "coerced"                      # demand unmet on bloc terms — leverage failed
+INVALID = "invalid"                      # input failed validation — nothing was allocated
+
+# Allocation strategies.
+GREEDY = "greedy"    # members filled one at a time (dues first, largest first), cheapest-first
+POOLED = "pooled"    # whole pool solved at once (min-cost flow): least coercion, then most supply
+ALLOCATION_STRATEGIES = (GREEDY, POOLED)
 
 EPS = 1e-9
 
@@ -100,6 +106,7 @@ class FederationPolicy:
     require_terms_compliance: bool = True  # refiner must accept governance terms to win volume
     min_set_fill_rate: float = 0.9        # terms_set/held iff demand met on bloc terms >= this
     guarantee_requires_dues: bool = True   # only dues-payers get guaranteed allocation (L9)
+    allocation: str = GREEDY               # GREEDY | POOLED
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "FederationPolicy":
@@ -108,6 +115,7 @@ class FederationPolicy:
             require_terms_compliance=bool(data.get("require_terms_compliance", True)),
             min_set_fill_rate=float(data.get("min_set_fill_rate", 0.9)),
             guarantee_requires_dues=bool(data.get("guarantee_requires_dues", True)),
+            allocation=str(data.get("allocation", GREEDY)),
         )
 
 
@@ -206,6 +214,24 @@ class FederationPosture:
             "leverage_index": round(self.leverage_index, 6),
             "total_cost": round(self.total_cost, 4),
             "avg_price_per_unit": round(self.avg_price_per_unit, 6),
+        }
+
+
+@dataclass(frozen=True)
+class RefinerScreening:
+    """Why a refiner was or was not admitted on the bloc's terms (L1), and what it won."""
+
+    refiner_id: str
+    accepted: bool
+    reasons: list[str]        # non_compliant | above_ceiling
+    awarded_units: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "refiner_id": self.refiner_id,
+            "accepted": self.accepted,
+            "reasons": self.reasons,
+            "awarded_units": round(self.awarded_units, 4),
         }
 
 

@@ -7,17 +7,41 @@ import json
 import sys
 from pathlib import Path
 
-from .engine import COERCED, render_markdown, run
-from .models import FederationPolicy, Member, RefinerOffer
+from .engine import FederationResult, render_markdown, run, stress
+from .models import ALLOCATION_STRATEGIES, COERCED, INVALID, FederationPolicy, Member, RefinerOffer, ValidationIssue
+from .registry import parse_batch
 
 
-def load_batch(path: Path) -> tuple[FederationPolicy, list[Member], list[RefinerOffer]]:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return (
-        FederationPolicy.from_dict(data.get("policy", {})),
-        [Member.from_dict(m) for m in data.get("members", [])],
-        [RefinerOffer.from_dict(r) for r in data.get("refiners", [])],
-    )
+def load_batch(
+    path: Path,
+) -> tuple[FederationPolicy, list[Member], list[RefinerOffer], list[ValidationIssue]]:
+    """Read and strictly parse a batch file; schema problems come back as issues."""
+    return parse_batch(json.loads(path.read_text(encoding="utf-8")))
+
+
+def _exit_code(result: FederationResult) -> int:
+    """0 = bloc holds, 1 = coerced, 2 = invalid input."""
+    if result.posture.verdict == INVALID:
+        return 2
+    return 1 if result.posture.verdict == COERCED else 0
+
+
+def _apply_overrides(policy: FederationPolicy, args: argparse.Namespace) -> FederationPolicy:
+    if getattr(args, "allocation", None):
+        return FederationPolicy(policy.price_ceiling, policy.require_terms_compliance,
+                                policy.min_set_fill_rate, policy.guarantee_requires_dues,
+                                args.allocation)
+    return policy
+
+
+def _load_and_run(args: argparse.Namespace) -> FederationResult:
+    policy, members, refiners, issues = load_batch(Path(args.input))
+    result = run(_apply_overrides(policy, args), members, refiners, issues)
+    if result.posture.verdict == INVALID:
+        for issue in result.issues:
+            scope = f" ({issue.ref_id})" if issue.ref_id else ""
+            print(f"buybloc: [{issue.severity}] {issue.code}{scope}: {issue.message}", file=sys.stderr)
+    return result
 
 
 def sample_batch() -> dict:
@@ -59,20 +83,33 @@ def cmd_sample(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    policy, members, refiners = load_batch(Path(args.input))
-    result = run(policy, members, refiners)
+    result = _load_and_run(args)
     print(json.dumps(result.summary_dict(), ensure_ascii=False, indent=2))
-    return 1 if result.posture.verdict == COERCED else 0
+    return _exit_code(result)
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    policy, members, refiners = load_batch(Path(args.input))
-    result = run(policy, members, refiners)
+    result = _load_and_run(args)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(render_markdown(result), encoding="utf-8")
     print(f"wrote {output}")
-    return 1 if result.posture.verdict == COERCED else 0
+    return _exit_code(result)
+
+
+def cmd_stress(args: argparse.Namespace) -> int:
+    policy, members, refiners, issues = load_batch(Path(args.input))
+    policy = _apply_overrides(policy, args)
+    if issues:
+        result = run(policy, members, refiners, issues)
+        print(json.dumps({"baseline": result.posture.to_dict(),
+                          "issues": [i.to_dict() for i in result.issues]}, indent=2))
+        return 2
+    report = stress(policy, members, refiners)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if report["baseline"]["verdict"] == INVALID:
+        return 2
+    return 0 if report["resilient"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -83,14 +120,25 @@ def build_parser() -> argparse.ArgumentParser:
     sample.add_argument("--output", required=True)
     sample.set_defaults(func=cmd_sample)
 
+    def add_allocation(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--allocation", choices=list(ALLOCATION_STRATEGIES),
+                       help="override the policy's allocation strategy")
+
     r = sub.add_parser("run", help="aggregate, set terms, allocate, substitute; print posture (JSON)")
     r.add_argument("--input", required=True)
+    add_allocation(r)
     r.set_defaults(func=cmd_run)
 
     report = sub.add_parser("report", help="write a markdown federation report")
     report.add_argument("--input", required=True)
     report.add_argument("--output", required=True)
+    add_allocation(report)
     report.set_defaults(func=cmd_report)
+
+    st = sub.add_parser("stress", help="re-run with each acceptable refiner removed; flag single points of failure")
+    st.add_argument("--input", required=True)
+    add_allocation(st)
+    st.set_defaults(func=cmd_stress)
 
     return parser
 
